@@ -1,6 +1,6 @@
 # GTM Signal Platform
 
-Finds the accounts that are warming up, explains why, and tells Sales and Marketing what to do next.
+Timing is everything! Move from reactive prospecting to proactive prospecting.
 
 **[Try the interactive demo](https://rubywwww.github.io/GTM-signal-platform/)** (fictional data)
 
@@ -8,7 +8,7 @@ Finds the accounts that are warming up, explains why, and tells Sales and Market
 
 ## The problem
 
-A small go-to-market team selling AI into regulated industries. Little budget, no paid intent tools, and a lot of noise. Buying signals were scattered across the news, LinkedIn, the CRM and industry reports. Sales didn't know which accounts to call this week, and Marketing didn't know which themes to build content around.
+A small go-to-market team selling AI into regulated industries. Little budget, no paid intent tools, and a lot of noise. Buying signals were scattered across the news, LinkedIn, the CRM and industry reports. Sales didn't know which accounts to call this week, or miss the best timing to sell, and Marketing didn't know which themes to build content around.
 
 ## What I built
 
