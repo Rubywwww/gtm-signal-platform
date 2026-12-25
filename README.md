@@ -2,13 +2,13 @@
 
 **Which accounts need attention today, and what should the rep do next?**
 
-[Open the interactive demo](https://rubywwww.github.io/GTM-signal-platform/) · [See the proposed architecture](#proposed-architecture)
+[Open the interactive demo](https://rubywwww.github.io/gtm-signal-platform/) · [See the proposed architecture](#proposed-architecture)
 
 I built the original workflow at UnlikelyAI for a small team selling AI into regulated industries. A hiring announcement, a risk team’s webinar attendance and a buyer’s last reply lived in different places. Reps had to piece them together before deciding whether to call.
 
 This prototype brings that decision into the rep’s morning HubSpot task list. Each task gives them a reason to act, the evidence behind it and a conversation starter.
 
-[![Morning tasks with the evidence behind Northwind Pay’s governance opportunity](morning.png)](https://rubywwww.github.io/GTM-signal-platform/)
+[![Morning tasks with the evidence behind Northwind Pay’s governance opportunity](morning.png)](https://rubywwww.github.io/gtm-signal-platform/)
 
 ## Try it in a minute
 
