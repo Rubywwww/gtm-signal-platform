@@ -44,12 +44,10 @@ nav.tabs button[aria-current="page"]{color:var(--fg);font-weight:600;border-bott
 .kpi .l{font-size:13px;color:var(--quiet)}
 .pill{display:inline-block;align-self:flex-start;height:fit-content;font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;white-space:nowrap}
 .t-act{background:var(--act-soft);color:var(--act)}.t-nur{background:var(--nur-soft);color:var(--nur)}.t-wat{background:var(--wat-soft);color:var(--wat)}
-.f-account{background:var(--acc-soft);color:var(--acc)}.f-engagement{background:var(--eng-soft);color:var(--eng)}.f-market{background:var(--mkt-soft);color:var(--mkt)}
 .s-Opportunity{background:var(--nur-soft);color:var(--nur)}.s-Threat{background:var(--act-soft);color:var(--act)}.s-Watch{background:var(--wat-soft);color:var(--wat)}
 .legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--body)}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
-.k-a{background:var(--acc)}.k-e{background:var(--eng)}.k-m{background:var(--mkt)}
-.bar{display:flex;gap:2px;height:12px;border-radius:3px;overflow:hidden;background:var(--soft)}
+.bar{display:flex;gap:0;height:12px;border-radius:3px;overflow:hidden;background:var(--soft)}
 .bar span{display:block;height:100%}
 .rows{display:flex;flex-direction:column}
 .row{display:grid;grid-template-columns:150px minmax(0,1fr) 44px;gap:12px;align-items:center;padding:7px 0}
@@ -118,6 +116,9 @@ footer{margin-top:40px;color:var(--quiet);font-size:13px}
 .Growth{color:var(--nur);background:var(--nur-soft)}
 nav.tabs button{padding:9px 10px;font-size:14px}
 @media(max-width:760px){.pair{grid-template-columns:1fr}.wrap{padding:15px}.panel{padding:14px}nav.tabs button{padding:7px;font-size:13px}.seg button{padding:6px 8px}}
+.bar span{background:currentColor}
+.parts{display:grid;grid-template-columns:1fr 1fr;gap:3px 12px;margin-top:6px;font-size:12px;white-space:nowrap}
+.parts b{float:right;margin-left:4px}
 </style>
 </head>
 <body>
@@ -146,29 +147,28 @@ nav.tabs button{padding:9px 10px;font-size:14px}
 
 /* ---------- rules (rounded example values) ---------- */
 var CODES = {
-  A:{fam:'account',w:5,name:'Joined a regulator AI testing cohort',trig:1},
-  B:{fam:'account',w:5,name:'New AI or data leader',trig:1},
-  C:{fam:'account',w:5,name:'Public AI failure or rollback',trig:1},
-  D:{fam:'account',w:4,name:'Customer-facing AI launch',trig:1},
-  E:{fam:'account',w:4,name:'AI risk or governance hiring',trig:1},
-  F:{fam:'account',w:3,name:'Speaking publicly on AI'},
-  G:{fam:'account',w:2,name:'Funding round'},
-  H:{fam:'account',w:2,name:'Rival AI vendor in place'},
-  L1:{fam:'account',w:3,name:'Competitor pilot at the account'},
-  S1:{fam:'engagement',w:5,name:'Qualified contact active in CRM'},
-  S2:{fam:'engagement',w:3,name:'Logged reply'},
-  S3:{fam:'engagement',w:3,name:'Webinar, event or website visit'},
-  S4:{fam:'engagement',w:1,name:'Relevant persona on file'},
-  S5:{fam:'engagement',w:3,name:'Past engagement'},
-  M1:{fam:'market',w:2,name:'Regulation or guidance'},
-  M2:{fam:'market',w:1,name:'Survey or statistic'},
-  M3:{fam:'market',w:1,name:'Trend cluster'}
+  A:{category:'Change',w:5,name:'Joined a regulator AI testing cohort',trig:1},
+  B:{category:'Change',w:5,name:'New AI or data leader',trig:1},
+  C:{category:'Distress',w:5,name:'Public AI failure or rollback',trig:1},
+  D:{category:'Change',w:4,name:'Customer-facing AI launch',trig:1},
+  E:{category:'Growth',w:4,name:'AI risk or governance hiring',trig:1},
+  F:{category:'Change',w:3,name:'New public AI initiative'},
+  G:{category:'Growth',w:2,name:'Funding round'},
+  H:{category:'Change',w:2,name:'Rival AI vendor in place'},
+  L1:{category:'Change',w:3,name:'Competitor pilot at the account'},
+  S1:{category:'Intent',w:5,name:'Qualified contact engaged with content'},
+  S2:{category:'Intent',w:3,name:'Demo request or evaluation question'},
+  S3:{category:'Intent',w:3,name:'Webinar, event or website visit'},
+  S4:{category:'',w:0,name:'CRM note'},
+  S5:{category:'Intent',w:3,name:'Prior content or event interest'},
+  M1:{category:'Change',w:2,name:'Regulation or guidance'},
+  M2:{category:'Distress',w:1,name:'Reported reliability concerns'},
+  M3:{category:'Growth',w:1,name:'Expansion of AI pilots'}
 };
 var DECAY = [[7,1,'Fresh'],[30,.75,'Recent'],[90,.5,'Fading'],[180,.25,'Old']];
 var RULES = {maxPerType:2, marketCap:3, crmDays:90, freshDays:7};
 var LISTS = ['Fintech','Banks','Insurers','Audit'];
 var TIERS = {Fintech:[10,5],Banks:[14,7],Insurers:[14,7],Audit:[10,5]};
-var FAMS = {account:'Account signal',engagement:'CRM engagement',market:'Market context'};
 
 /* ---------- fictional data ---------- */
 var ACCOUNTS = [
@@ -229,14 +229,14 @@ var SIGNALS = [
   ['bw','S1',9,'Chief Risk Officer engaged with three emails'],
   ['cb','E',33,'Hiring a Head of Model Risk'],
   ['cb','S3',40,'Visited the pricing page twice'],
-  ['cb','S2',3,'Head of Model Risk replied to the guidance summary'],
+  ['cb','S4',3,'Head of Model Risk replied to the guidance summary'],
   ['cb','S3',6,'Two people registered for the webinar'],
   ['hi','S3',3,'Claims lead downloaded the AI accuracy report'],
   ['mt','D',2,'Announced an AI mortgage adviser'],
   ['mt','F',18,'Speaking on AI accuracy at a banking forum'],
   ['mt','S3',22,'Registered for the webinar'],
   ['hi','B',50,'Appointed a new Chief Data Officer'],
-  ['hi','S2',14,'Replied: not now, revisit next quarter'],
+  ['hi','S4',14,'Replied: not now, revisit next quarter'],
   ['hi','L1',30,'Piloting Guardrail Labs'],
   ['fm','C',0,'Claims AI error reported in the trade press'],
   ['fm','S4',100,'Head of Claims on file'],
@@ -248,7 +248,7 @@ var SIGNALS = [
   ['hb','F',35,'Partner quoted in the press on AI in audit'],
   ['hb','S3',60,'Visited the product page'],
   ['pv','D',70,'Rolled out an internal AI review tool'],
-  ['pv','S2',28,'Replied to the direct mail campaign']
+  ['pv','S4',28,'Replied to the direct mail campaign']
 ].map(function(r,i){return {id:'s'+i,acc:r[0],code:r[1],ago:r[2],text:r[3]};});
 
 var MARKET = [
@@ -283,24 +283,25 @@ var state = {view:'dashboard',list:'Fintech',acc:null,comp:null,asOf:0,accFilter
 var MS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function dateOf(ago){var d=new Date();d.setDate(d.getDate()-ago);return d.getDate()+' '+MS[d.getMonth()];}
-function n1(x){return (Math.round(x*10)/10).toFixed(1);}
+function n1(x){return x.toFixed(2).replace(/0$/,'');}
 function signed(x){return Math.abs(x)<.05?'0.0':(x>0?'+':'-')+n1(Math.abs(x));}
 function accById(id){return ACCOUNTS.filter(function(a){return a.id===id;})[0];}
 function bracket(age){for(var i=0;i<DECAY.length;i++)if(age<=DECAY[i][0])return DECAY[i];return [Infinity,0,'Expired'];}
 function tierCls(t){return t==='Act now'?'t-act':t==='Nurture'?'t-nur':'t-wat';}
 function pill(t){return '<span class="pill '+tierCls(t)+'">'+esc(t)+'</span>';}
-function famPill(code){var f=CODES[code].fam;return '<span class="pill f-'+f+'" title="'+esc(CODES[code].name)+'">'+esc(code)+'</span>';}
 
 /* ---------- scoring ---------- */
 function sigPoints(s,asOf){
   var age=s.ago-asOf; if(age<0)return null;
-  if(s.code==='S2' && /not now/.test(s.text))return {p:0,label:'Hold',age:age};
+  if(!theme(s))return {p:0,label:'Unscored',age:age};
   var c=CODES[s.code]; var b=bracket(age);
-  if(c.fam==='engagement'&&age>RULES.crmDays)return {p:0,label:'Expired',age:age};
+  if(s.code.startsWith('S')&&age>RULES.crmDays)return {p:0,label:'Expired',age:age};
   return {p:c.w*b[1],label:b[2],age:age};
 }
 function score(acc,asOf){
-  var byCode={},a=0,e=0,m=0,fresh=false,counted={};
+  var byCode={},fresh=false,counted={};
+  const points=Object.fromEntries(themes.map(t=>[t,0])), marketPoints={};
+  let remaining=RULES.marketCap;
   SIGNALS.forEach(function(s){
     if(s.acc!==acc.id)return; var r=sigPoints(s,asOf); if(!r)return;
     (byCode[s.code]=byCode[s.code]||[]).push({s:s,p:r.p});
@@ -308,13 +309,20 @@ function score(acc,asOf){
   });
   Object.keys(byCode).forEach(function(c){
     byCode[c].sort(function(x,y){return y.p-x.p;}).slice(0,RULES.maxPerType).forEach(function(x){
-      counted[x.s.id]=1; if(CODES[c].fam==='engagement')e+=x.p; else a+=x.p;});
+      counted[x.s.id]=1;
+      if(x.p)points[theme(x.s)]+=x.p;
+    });
   });
-  MARKET.forEach(function(x){var age=x.ago-asOf; if(age<0||x.lists.indexOf(acc.list)<0)return; m+=CODES[x.code].w*bracket(age)[1];});
-  m=Math.min(RULES.marketCap,m);
-  var total=a+e+m, th=TIERS[acc.list];
+  MARKET.filter(x=>x.ago>=asOf && x.lists.includes(acc.list))
+    .sort((x,y)=>x.ago-y.ago).forEach(x=>{
+      const credit=Math.min(remaining,CODES[x.code].w*bracket(x.ago-asOf)[1]);
+      marketPoints[x.id]=credit;
+      points[theme(x)]+=credit;
+      remaining-=credit;
+    });
+  var total=themes.reduce((sum,t)=>sum+points[t],0), th=TIERS[acc.list];
   var tier=(fresh||total>=th[0])?'Act now':total>=th[1]?'Nurture':'Watch';
-  return {a:a,e:e,m:m,total:total,tier:tier,fresh:fresh,counted:counted};
+  return {points,marketPoints,total:total,tier:tier,fresh:fresh,counted:counted};
 }
 function computeAll(asOf){
   return ACCOUNTS.map(function(acc){
@@ -349,7 +357,7 @@ function historyLog(acc,days){
         if(a===0&&b>0)why.push('New signal '+s.code+': '+s.text);
         else if(b===0)why.push(s.code+' expired: '+s.text);
         else why.push(s.code+' moved from '+prevPts[s.id].label+' to '+pts[s.id].label);});
-      if(Math.abs(sc.m-prev.m)>.001)why.push('Market context '+(sc.m>prev.m?'added':'faded'));
+      if(JSON.stringify(sc.marketPoints)!==JSON.stringify(prev.marketPoints))why.push('Market evidence changed');
       if(!why.length)why.push('Fresh trigger '+(sc.fresh?'started':'ended'));
       log.push({ago:d,before:prev.total,after:sc.total,from:prev.tier,to:sc.tier,why:why});
     }
@@ -362,30 +370,27 @@ function historyLog(acc,days){
 var VIEWS=[['dashboard','Dashboard'],['rankings','Rankings'],['accounts','Accounts'],['competitors','Competitors'],['market','Market'],['insights','Insights'],['how','How it works']];
 
 function vHow(){
-  var rules=Object.keys(CODES).map(function(k){var c=CODES[k];return '<tr><td>'+famPill(k)+'</td><td>'+esc(c.name)+'</td><td class="small muted">'+esc(FAMS[c.fam])+'</td><td class="num">'+c.w+'</td><td>'+(c.trig?'Yes':'')+'</td></tr>';}).join('');
+  var rules=themes.flatMap(t=>Object.keys(CODES).filter(k=>CODES[k].category===t)).map(function(k){var c=CODES[k];return '<tr><td>'+k+'</td><td>'+esc(c.name)+'</td><td class="small muted">'+tag(c.category)+'</td><td class="num">'+c.w+'</td><td>'+(c.trig?'Yes':'')+'</td></tr>';}).join('');
   return '<div class="grid">'+
   '<section class="panel c12"><div class="eyebrow">Proposed architecture · simulated here</div><h2 class="headline">One view of the market</h2><p>Clay monitors companies and job moves. HubSpot adds relationships and replies. Claude researches market developments. A private API would match and deduplicate events in PostgreSQL, keeping new discoveries separate from existing targets.</p><p><b>Intent</b> shows active interest. <b>Growth</b> covers hiring or funding. <b>Change</b> includes new leaders and launches. <b>Distress</b> flags incidents and setbacks.</p><p>Source and category answer different questions. A demo request in HubSpot shows intent. A reply asking to wait is relationship context and adds no points. HubSpot owns task creation, assignment and follow-up.</p></section>'+
   '<section class="panel c6"><h2>How a score is built</h2><dl class="dl">'+
-    '<dt>Three families</dt><dd>Account signals (what the company is doing), CRM engagement (how they interact with us) and market context (what is happening around them).</dd>'+
+    '<dt>Four categories</dt><dd>Intent + Growth + Change + Distress = total score. Each scored event contributes to exactly one category, regardless of source. CRM notes and requests to wait earn zero.</dd>'+
     '<dt>Weights</dt><dd>Each signal type has a weight. Strong buying moments, like a new AI leader, weigh most.</dd>'+
     '<dt>Decay</dt><dd>Points fade with age: full for 7 days, 75% to 30 days, 50% to 90 days, 25% to 180 days, then zero. CRM engagement expires after 90 days.</dd>'+
-    '<dt>No stacking</dt><dd>Only the top 2 signals of each type count, so one noisy account cannot run away with the list.</dd>'+
-    '<dt>Market cap</dt><dd>Market context adds at most 3 points. It nudges, it never decides.</dd>'+
+    '<dt>No stacking</dt><dd>Only the top 2 account events per code count, so one noisy account cannot run away with the list.</dd>'+
+    '<dt>Market cap</dt><dd>Market reports share a three-point cap, newest first. Their points count inside the four categories.</dd>'+
     '<dt>Time windows</dt><dd>The dashboard compares today with yesterday. Rankings show seven-day changes. Use the slider to replay historical scores.</dd>'+
     '<dt>Tiers</dt><dd>Each list has its own thresholds. A fresh trigger in the last 7 days moves an account straight to Act now.</dd>'+
   '</dl></section>'+
   '<section class="panel c6"><h2>Tier thresholds</h2><table><thead><tr><th>List</th><th>Act now</th><th>Nurture</th><th>Watch</th></tr></thead><tbody>'+
     LISTS.map(function(l){return '<tr><td>'+l+'</td><td class="num">'+TIERS[l][0]+'+</td><td class="num">'+TIERS[l][1]+' to '+(TIERS[l][0]-0.1)+'</td><td class="num">Below '+TIERS[l][1]+'</td></tr>';}).join('')+
   '</tbody></table><p class="note" style="margin-top:14px">Try the time travel slider above. Scores drop as signals age, and accounts slip from Act now to Nurture when nothing new happens.</p></section>'+
-  '<section class="c12"><h2>Signal types</h2><div class="tw"><table><thead><tr><th>Code</th><th>Signal</th><th>Family</th><th>Weight</th><th>Fresh trigger</th></tr></thead><tbody>'+rules+'</tbody></table></div></section>'+
+  '<section class="c12"><h2>Signal types</h2><div class="tw"><table><thead><tr><th>Code</th><th>Signal</th><th>Category</th><th>Weight</th><th>Fresh trigger</th></tr></thead><tbody>'+rules+'</tbody></table></div></section>'+
   '</div>';
 }
 const themes=['Intent','Growth','Change','Distress'];
 let filter='All';
-function theme(s){
-  if(s.code.startsWith('S')) return /asked for a demo|pricing page|requested|downloaded|attended the AI governance|registered for the webinar/i.test(s.text)?'Intent':'';
-  return ({A:'Change',B:'Change',C:'Distress',D:'Change',E:'Growth',G:'Growth',L1:'Change'})[s.code]||'';
-}
+function theme(s){return CODES[s.code].category;}
 function origin(s){
   return s.code.startsWith('S')?'HubSpot':['B','E','G','D'].includes(s.code)?'Clay':'Research';
 }
@@ -430,15 +435,18 @@ document.addEventListener('click',e=>{
   if(b){filter=b.dataset.theme;render();document.querySelector('[data-theme="'+filter+'"]').focus({preventScroll:true});}
 });
 
-function barHtml(s,max){function seg(v,c){return v>0?'<span class="'+c+'" style="width:'+(v/max*100).toFixed(1)+'%"></span>':'';}return '<div class="bar" role="img" aria-label="Account '+n1(s.a)+', engagement '+n1(s.e)+', market '+n1(s.m)+'">'+seg(s.a,'k-a')+seg(s.e,'k-e')+seg(s.m,'k-m')+'</div>';}
+function barHtml(s,max){
+  const labels=themes.map(t=>t+' '+n1(s.points[t])).join(', ');
+  return '<div class="bar" role="img" aria-label="'+labels+'">'+themes.map(t=>'<span class="'+t+'" style="width:'+s.points[t]/max*100+'%"></span>').join('')+'</div><div class="parts">'+themes.map(t=>'<span>'+t+' <b>'+n1(s.points[t])+'</b></span>').join('')+'</div>';
+}
 
 function vRankings(C){
   var rows=C.filter(function(r){return r.acc.list===state.list;}).sort(function(x,y){return y.s.total-x.s.total;});
   var max=Math.max.apply(null,rows.map(function(r){return r.s.total;}).concat([1]));
   var seg='<div class="seg" role="group" aria-label="List">'+LISTS.map(function(l){return '<button data-list="'+l+'" aria-pressed="'+(state.list===l)+'">'+l+'</button>';}).join('')+'</div>';
-  return seg+'<div class="tw"><table><thead><tr><th>#</th><th>Account</th><th>Tier</th><th>Score</th><th style="min-width:160px">Breakdown</th><th>7 days</th><th>Latest signal</th><th>Suggested next step</th></tr></thead><tbody>'+
-    rows.map(function(r,i){var t=topSignal(r.acc.id,state.asOf);return '<tr><td class="num muted">'+(i+1)+'</td><td><a href="#" data-acc="'+r.acc.id+'">'+esc(r.acc.name)+'</a></td><td>'+pill(r.s.tier)+(r.s.fresh?' <span class="xs muted">fresh</span>':'')+'</td><td class="num">'+n1(r.s.total)+'</td><td>'+barHtml(r.s,max)+'</td><td class="num '+(r.change>.05?'up':r.change<-.05?'down':'muted')+'">'+signed(r.change)+'</td><td class="small">'+(t?esc(t.text):'<span class="muted">No live signals</span>')+'</td><td class="small">'+nextStep(r)+'</td></tr>';}).join('')+
-  '</tbody></table></div><p class="note" style="margin-top:14px">'+state.list+' thresholds: Act now at '+TIERS[state.list][0]+'+, Nurture at '+TIERS[state.list][1]+'+. Bars split each score into account, engagement and market points.</p>';
+  return seg+'<div class="tw"><table><thead><tr><th>#</th><th>Account</th><th>Tier</th><th>Score</th><th style="min-width:218px">Breakdown</th><th>7 days</th><th>Latest signal</th><th>Suggested next step</th></tr></thead><tbody>'+
+    rows.map(function(r,i){var t=topSignal(r.acc.id,state.asOf);return '<tr><td class="num muted">'+(i+1)+'</td><td><a href="#" data-acc="'+r.acc.id+'">'+esc(r.acc.name)+'</a></td><td>'+pill(r.s.tier)+(r.s.fresh?' <span class="xs muted">fresh</span>':'')+'</td><td class="num">'+n1(r.s.total)+'</td><td>'+barHtml(r.s,max)+'</td><td class="num '+(r.change>.05?'up':r.change<-.05?'down':'muted')+'">'+signed(r.change)+'</td><td class="small">'+(t?tag(theme(t))+' '+esc(t.text):'<span class="muted">No live signals</span>')+'</td><td class="small">'+nextStep(r)+'</td></tr>';}).join('')+
+  '</tbody></table></div><p class="note" style="margin-top:14px">'+state.list+' thresholds: Act now at '+TIERS[state.list][0]+'+, Nurture at '+TIERS[state.list][1]+'+. Bars show '+themes.map(tag).join(' ')+' in that order.</p>';
 }
 
 function vAccount(){
@@ -450,15 +458,15 @@ function vAccount(){
   '<div class="grid">'+
   '<section class="panel c7"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><div><h2 style="margin:0">'+esc(acc.name)+'</h2><span class="muted small">'+acc.list+' . '+esc(acc.segment)+' . '+acc.contacts+' contacts in HubSpot</span>'+(function(){var cs=COMPETITORS.filter(function(c){return c.seenAt.indexOf(acc.id)>=0;});return cs.length?'<br><span class="small">Competitor in place: '+cs.map(function(c){return '<a href="#" data-comp="'+c.id+'">'+esc(c.name)+'</a>';}).join(', ')+'</span>':'';})()+'</div>'+pill(s.tier)+'</div>'+
    '<div class="sb" style="margin-top:18px"><div><div class="big">'+n1(s.total)+'</div><span class="xs muted">Total score</span></div>'+
-   '<div class="p"><b style="color:var(--acc)">'+n1(s.a)+'</b><span class="xs muted">Account</span></div><div class="p"><b style="color:var(--eng)">'+n1(s.e)+'</b><span class="xs muted">Engagement</span></div><div class="p"><b style="color:var(--mkt)">'+n1(s.m)+'</b><span class="xs muted">Market</span></div></div>'+
+   themes.map(t=>'<div class="p"><b>'+n1(s.points[t])+'</b>'+tag(t)+'</div>').join('')+'</div>'+
    '<p class="small body" style="margin:14px 0 0">'+(s.fresh?'A fresh trigger in the last 7 days puts this account in Act now.':s.tier==='Act now'?'Score is above the Act now threshold of '+th[0]+'.':s.tier==='Nurture'?'Score is between '+th[1]+' and '+th[0]+'. Keep warm.':'Score is below '+th[1]+'. Watch for new signals.')+'</p></section>'+
   '<section class="panel c5"><h2>Score over the last 60 days</h2>'+spark(hist,th)+'<p class="xs muted" style="margin:6px 0 0">Dashed lines show the Nurture and Act now thresholds.</p></section>'+
   '<section class="c12"><h2>Signals</h2><div class="tw"><table><thead><tr><th>Date</th><th>Source</th><th>Signal type</th><th>What happened</th><th>Age</th><th>Points</th></tr></thead><tbody>'+
-   sigs.map(function(x){var used=s.counted[x.s.id];return '<tr><td class="num small">'+dateOf(x.s.ago)+'</td><td>'+origin(x.s)+'</td><td>'+(theme(x.s)?tag(theme(x.s)):'Context')+'</td><td>'+esc(x.s.text)+'<br><span class="xs muted">'+esc(CODES[x.s.code].name)+'</span></td><td class="small">'+x.r.label+'</td><td class="num">'+(used?n1(x.r.p):'<span class="muted">0.0</span>')+'</td></tr>';}).join('')+
+   sigs.map(function(x){var used=s.counted[x.s.id];return '<tr><td class="num small">'+dateOf(x.s.ago)+'</td><td>'+origin(x.s)+'</td><td>'+(theme(x.s)?tag(theme(x.s)):'—')+'</td><td>'+esc(x.s.text)+'<br><span class="xs muted">'+esc(CODES[x.s.code].name)+'</span></td><td class="small">'+x.r.label+'</td><td class="num">'+(used?n1(x.r.p):'<span class="muted">0.0</span>')+'</td></tr>';}).join('')+
   '</tbody></table></div></section>'+
   (function(){var log=historyLog(acc,90);var mk=MARKET.filter(function(m){return m.lists.indexOf(acc.list)>=0&&m.ago>=state.asOf;});
     return '<section class="panel c7"><h2>Score history</h2><div class="list" style="max-height:340px;overflow:auto">'+(log.length?log.map(function(h){var ch=h.after-h.before;return '<div class="li" style="grid-template-columns:70px minmax(0,1fr) auto"><span class="small muted num">'+dateOf(h.ago)+'</span><span class="small">'+h.why.map(esc).join('<br>')+(h.from!==h.to?'<br><span class="xs muted">'+h.from+' to '+h.to+'</span>':'')+'</span><span class="num small '+(ch>0?'up':'down')+'">'+n1(h.before)+' to '+n1(h.after)+'</span></div>';}).join(''):'<p class="muted small">No changes in the last 90 days.</p>')+'</div></section>'+
-    '<section class="panel c5"><h2>Market signals that apply</h2><div class="list">'+mk.map(function(m){return '<div class="li" style="grid-template-columns:70px minmax(0,1fr) auto"><span class="small muted num">'+dateOf(m.ago)+'</span><a href="#" data-view="market">'+esc(m.title)+'</a>'+famPill(m.code)+'</div>';}).join('')+'</div><p class="xs muted" style="margin:10px 0 0">Market context is capped at '+RULES.marketCap+' points per account.</p></section>';})()+
+    '<section class="panel c5"><h2>Market signals that apply</h2><div class="list">'+mk.map(function(m){return '<div class="li" style="grid-template-columns:70px minmax(0,1fr) auto"><span class="small muted num">'+dateOf(m.ago)+'</span><a href="#" data-view="market">'+esc(m.title)+'</a>'+tag(theme(m))+' '+n1(s.marketPoints[m.id])+' pts'+'</div>';}).join('')+'</div><p class="xs muted" style="margin:10px 0 0">These points are included in the categories above, newest first, capped at '+RULES.marketCap+' points per account.</p></section>';})()+
   (ins.length?'<section class="c12"><h2>Related insights</h2><div class="cards">'+ins.map(card).join('')+'</div></section>':'')+
   '</div>';
 }
@@ -475,7 +483,7 @@ function spark(vals,th){
 function vMarket(){
   var items=MARKET.filter(function(m){return m.ago>=state.asOf&&(state.mPri==='all'||m.priority===state.mPri);}).sort(function(a,b){return a.ago-b.ago;});
   var seg='<div class="seg" role="group" aria-label="Priority">'+[['all','All'],['High','High'],['Medium','Medium'],['Low','Low']].map(function(o){return '<button data-mpri="'+o[0]+'" aria-pressed="'+(state.mPri===o[0])+'">'+o[1]+'</button>';}).join('')+'</div>';
-  return '<p class="note" style="margin:0 0 16px">Market signals add context to every account in the lists they touch, capped at '+RULES.marketCap+' points per account.</p>'+seg+'<div class="cards">'+items.map(function(m){var age=m.ago-state.asOf;return '<article class="card"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><span><span class="pill p-'+m.priority+'">'+m.priority+'</span> <span class="xs muted">'+esc(m.topic)+'</span></span><span class="xs muted">'+famPill(m.code)+' '+dateOf(m.ago)+' . '+bracket(age)[2]+'</span></div><h3>'+esc(m.title)+'</h3><p class="small body" style="margin:0">'+esc(m.why)+'</p><span class="small muted">Applies to '+m.lists.join(', ')+'</span>'+(m.priority==='High'?'<a href="#" data-view="insights" class="small">What it means for us</a>':'')+'</article>';}).join('')+(items.length?'':'<p class="muted">No market signals match.</p>')+'</div>';
+  return '<p class="note" style="margin:0 0 16px">Market signals add context to every account in the lists they touch, capped at '+RULES.marketCap+' points per account.</p>'+seg+'<div class="cards">'+items.map(function(m){var age=m.ago-state.asOf;return '<article class="card"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><span><span class="pill p-'+m.priority+'">'+m.priority+'</span> <span class="xs muted">'+esc(m.topic)+'</span></span><span class="xs muted">'+tag(theme(m))+' '+dateOf(m.ago)+' . '+bracket(age)[2]+'</span></div><h3>'+esc(m.title)+'</h3><p class="small body" style="margin:0">'+esc(m.why)+'</p><span class="small muted">Applies to '+m.lists.join(', ')+'</span>'+(m.priority==='High'?'<a href="#" data-view="insights" class="small">What it means for us</a>':'')+'</article>';}).join('')+(items.length?'':'<p class="muted">No market signals match.</p>')+'</div>';
 }
 
 function vAccounts(C){
@@ -501,7 +509,7 @@ function vCompetitor(){
    '<section class="panel c4"><h3>Watching for</h3><p class="small body" style="margin:8px 0 0">'+(c.watch.join(', ')||'Nothing selected')+'</p></section>'+
    '<section class="panel c4"><h3>Notes</h3><p class="small body" style="margin:8px 0 0">'+esc(c.notes)+'</p></section>'+
    '<section class="c12"><h2>Moves</h2><div class="tw"><table><thead><tr><th>Date</th><th>Move</th><th>Account</th><th>Signal</th></tr></thead><tbody>'+
-   (moves.length?moves.map(function(m){return '<tr><td class="small num">'+dateOf(m[0])+'</td><td>'+esc(m[1])+'</td><td>'+(m[2]?'<a href="#" data-acc="'+m[2]+'">'+esc(accById(m[2]).name)+'</a>':'<span class="muted">Not tracked</span>')+'</td><td>'+(m[3]?famPill(m[3]):'')+'</td></tr>';}).join(''):'<tr><td colspan="4" class="muted">No moves logged yet.</td></tr>')+
+   (moves.length?moves.map(function(m){return '<tr><td class="small num">'+dateOf(m[0])+'</td><td>'+esc(m[1])+'</td><td>'+(m[2]?'<a href="#" data-acc="'+m[2]+'">'+esc(accById(m[2]).name)+'</a>':'<span class="muted">Not tracked</span>')+'</td><td>'+(m[3]?tag(CODES[m[3]].category):'')+'</td></tr>';}).join(''):'<tr><td colspan="4" class="muted">No moves logged yet.</td></tr>')+
    '</tbody></table></div></section></div>';
 }
 function card(i){

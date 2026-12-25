@@ -39,6 +39,6 @@ flowchart LR
   H --> T[HubSpot workflows and tasks]
 ```
 
-The API would match and deduplicate events while preserving their sources. The demo scores accounts using time decay, industry thresholds and capped market context. Rankings show weekly movement. Account pages explain each score.
+The API would match and deduplicate events while preserving their sources. Each score is **Intent + Growth + Change + Distress**. Every scored event belongs to one category. Market reports contribute within those categories, newest first, up to three points combined. Scores decay over time and industry thresholds determine priority. Rankings show weekly movement. Account pages explain each score.
 
 **Prototype only.** Open `index.html` locally with no setup. All examples are fictional. Scoring runs in the browser. No live integrations, customer data or production code are included.
