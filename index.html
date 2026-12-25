@@ -75,14 +75,6 @@ tr:last-child td{border-bottom:0}
 .step{background:var(--soft);border-radius:10px;padding:12px}
 .step b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--quiet);margin-bottom:4px}
 .note{background:var(--soft);border-radius:10px;padding:12px 14px;font-size:13px;color:var(--body)}
-.slack{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);max-width:760px}
-.slack .hd{display:flex;gap:10px;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line)}
-.slack .av{width:36px;height:36px;border-radius:8px;background:var(--acc);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700}
-.slack .bd{padding:14px 18px 18px 64px}
-.slack .bd h4{margin:16px 0 6px;font-size:15px}
-.slack .bd h4:first-child{margin-top:0}
-.slack ul{margin:0;padding-left:18px}
-.slack li{margin:3px 0}
 .flow{width:100%;height:auto}
 .flow text{fill:var(--fg);font-size:13px}
 .flow .q{fill:var(--quiet);font-size:11.5px}
@@ -106,13 +98,32 @@ input.search{font:inherit;padding:8px 12px;border:1px solid var(--line);border-r
 .p-High{background:var(--act-soft);color:var(--act)}.p-Medium{background:var(--mkt-soft);color:var(--mkt)}.p-Low{background:var(--wat-soft);color:var(--wat)}
 footer{margin-top:40px;color:var(--quiet);font-size:13px}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:9px 16px;border-radius:8px;font-size:13px}
-</style>
+.eyebrow{font-size:11px;letter-spacing:1.4px;text-transform:uppercase;color:var(--acc);font-weight:700}
+.headline{font-size:clamp(26px,3vw,38px);letter-spacing:-.04em;margin:5px 0}
+.intro{color:var(--body);margin:0 0 22px}
+.desk{display:grid;grid-template-columns:32% 1fr;gap:22px}
+.spread,.actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.spread{justify-content:space-between;margin:5px 0 9px}
+.link{border:0;background:transparent;color:var(--acc);padding:4px}
+.choice{display:block;width:100%;text-align:left;color:var(--body);background:var(--panel);border:1px solid var(--line);padding:10px 16px;border-radius:12px;margin-bottom:9px}
+.choice:hover,.choice[aria-pressed=true]{border-color:var(--acc);background:var(--acc-soft)}
+.choice strong{font-size:16px;color:var(--fg)}
+.choice .pill{margin-top:7px}
+.brief h2{font-size:25px;letter-spacing:-.03em;margin:6px 0}
+.brief p{margin:4px 0 18px}
+.strip,blockquote{background:var(--soft);padding:12px;margin:16px 0;font-size:14px;border-radius:6px}
+blockquote{border-left:3px solid var(--acc);font-size:16px}
+.proof{display:grid;grid-template-columns:132px 1fr auto;gap:9px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
+.proof small{color:var(--body)}
+summary{cursor:pointer;font-weight:600;padding:8px 0}
+nav.tabs button{padding:9px 10px;font-size:14px}
+@media(max-width:760px){.desk{grid-template-columns:1fr}.proof{grid-template-columns:1fr auto}.proof span{grid-row:2;grid-column:1/-1}.wrap{padding:15px}.choice{padding:6px 10px}.choice .pill{display:none}.brief h2{font-size:21px}.panel{padding:14px}nav.tabs button{padding:7px;font-size:13px}}</style>
 </head>
 <body>
 <div class="wrap">
   <header class="top">
     <h1>GTM Signal Platform</h1>
-    <span class="badge">Demo: every company, person and signal here is fictional</span>
+    <span class="badge">Interactive prototype · Fictional data · Simulated integrations</span>
   </header>
 
   <nav class="tabs" id="tabs" aria-label="Views"></nav>
@@ -143,7 +154,7 @@ var CODES = {
   G:{fam:'account',w:2,name:'Funding round'},
   H:{fam:'account',w:2,name:'Rival AI vendor in place'},
   L1:{fam:'account',w:3,name:'Competitor pilot at the account'},
-  S1:{fam:'engagement',w:5,name:'Qualified contact active in CRM',trig:1},
+  S1:{fam:'engagement',w:5,name:'Qualified contact active in CRM'},
   S2:{fam:'engagement',w:3,name:'Logged reply'},
   S3:{fam:'engagement',w:3,name:'Webinar, event or website visit'},
   S4:{fam:'engagement',w:1,name:'Relevant persona on file'},
@@ -266,7 +277,7 @@ var INSIGHTS = [
 ];
 
 /* ---------- helpers ---------- */
-var state = {view:'how',list:'Fintech',acc:null,comp:null,asOf:0,accFilter:'all',search:'',mPri:'all'};
+var state = {view:'today',list:'Fintech',acc:null,comp:null,asOf:0,accFilter:'all',search:'',mPri:'all'};
 var MS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function dateOf(ago){var d=new Date();d.setDate(d.getDate()-ago);return d.getDate()+' '+MS[d.getMonth()];}
@@ -316,9 +327,14 @@ function topSignal(accId,asOf){
 
 function compById(id){return COMPETITORS.filter(function(c){return c.id===id;})[0];}
 function nextStep(r){
+  if(!state.asOf){
+    if(r.acc.id==='hi')return 'Hold until next quarter';
+    const i=plays.findIndex(p=>p[0]===r.acc.id);
+    if(i>=0)return '<button class="link" data-pick="'+i+'">'+plays[i][3]+' →</button>';
+  }
   var ins=INSIGHTS.filter(function(i){return i.accounts.indexOf(r.acc.id)>=0&&i.ago>=state.asOf&&i.sales;})[0];
   if(ins)return '<a href="#" data-view="insights">'+esc(ins.sales)+'</a>';
-  return '<span class="muted">'+(r.s.tier==='Act now'?'Reach out this week':r.s.tier==='Nurture'?'Add to nurture sequence':'Keep watching')+'</span>';
+  return '<span class="muted">'+(r.s.tier==='Act now'?'Review before outreach':r.s.tier==='Nurture'?'Add to nurture sequence':'Keep watching')+'</span>';
 }
 function historyLog(acc,days){
   var log=[],prev=null,prevPts={};
@@ -342,19 +358,19 @@ function historyLog(acc,days){
 }
 
 /* ---------- views ---------- */
-var VIEWS=[['how','How it works'],['dashboard','Dashboard'],['rankings','Rankings'],['accounts','Accounts'],['competitors','Competitors'],['market','Market'],['insights','Insights'],['slack','Weekly Slack digest']];
+var VIEWS=[['today','Morning tasks'],['dashboard','Dashboard'],['rankings','Rankings'],['accounts','Accounts'],['competitors','Competitors'],['market','Market'],['insights','Insights'],['results','Results'],['how','How it works']];
 
 function vHow(){
   var rules=Object.keys(CODES).map(function(k){var c=CODES[k];return '<tr><td>'+famPill(k)+'</td><td>'+esc(c.name)+'</td><td class="small muted">'+esc(FAMS[c.fam])+'</td><td class="num">'+c.w+'</td><td>'+(c.trig?'Yes':'')+'</td></tr>';}).join('');
   return '<div class="grid">'+
-  '<section class="panel c12"><h2>The flow</h2>'+flowSvg()+'</section>'+
+  '<section class="panel c12"><div class="eyebrow">Proposed architecture · simulated here</div><h2 class="headline">From scattered signals to a morning task</h2><p>For teams selling AI into regulated industries, a new hire or an incident can change the timing of a conversation. The platform connects that change to the account history.</p><ol><li><b>Collect.</b> Clay monitors roles, champion moves and news. Claude investigates regulatory changes and incidents. HubSpot supplies owners, replies and open deals.</li><li><b>Verify.</b> Clay posts events to a private API. PostgreSQL stores dated evidence by account and removes duplicate reports.</li><li><b>Decide.</b> Combine fit, urgency and engagement. A new AI lead plus risk hiring suggests a governance discussion. Respect contact preferences and enrich missing buyers only after qualification.</li><li><b>Route.</b> Each morning, update one HubSpot task per account and play. Route active deals to their owner. Slack only nudges.</li><li><b>Learn.</b> Compare meetings and opportunities by signal. Marketing uses recurring needs to plan content.</li></ol><button class="btn" data-view="today">Try the morning review →</button></section>'+
   '<section class="panel c6"><h2>How a score is built</h2><dl class="dl">'+
     '<dt>Three families</dt><dd>Account signals (what the company is doing), CRM engagement (how they interact with us) and market context (what is happening around them).</dd>'+
     '<dt>Weights</dt><dd>Each signal type has a weight. Strong buying moments, like a new AI leader, weigh most.</dd>'+
     '<dt>Decay</dt><dd>Points fade with age: full for 7 days, 75% to 30 days, 50% to 90 days, 25% to 180 days, then zero. CRM engagement expires after 90 days.</dd>'+
     '<dt>No stacking</dt><dd>Only the top 2 signals of each type count, so one noisy account cannot run away with the list.</dd>'+
     '<dt>Market cap</dt><dd>Market context adds at most 3 points. It nudges, it never decides.</dd>'+
-    '<dt>Updates</dt><dd>Not real-time. A scheduled task runs weekly: it collects new signals, pulls engagement from HubSpot, rescores every account, refreshes insights and posts the Slack digest.</dd>'+
+    '<dt>Task eligibility</dt><dd>Act now flags an account for review. The morning tasks illustrate curated decisions for today. The slider replays historical scores only.</dd>'+
     '<dt>Tiers</dt><dd>Each list has its own thresholds. A fresh trigger in the last 7 days moves an account straight to Act now.</dd>'+
   '</dl></section>'+
   '<section class="panel c6"><h2>Tier thresholds</h2><table><thead><tr><th>List</th><th>Act now</th><th>Nurture</th><th>Watch</th></tr></thead><tbody>'+
@@ -363,24 +379,6 @@ function vHow(){
   '<section class="c12"><h2>Signal types</h2><div class="tw"><table><thead><tr><th>Code</th><th>Signal</th><th>Family</th><th>Weight</th><th>Fresh trigger</th></tr></thead><tbody>'+rules+'</tbody></table></div></section>'+
   '</div>';
 }
-function flowSvg(){
-  function box(x,y,w,h,t,q,col){return '<rect class="box" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="10" style="stroke:'+(col||'var(--line)')+'"/><text x="'+(x+14)+'" y="'+(y+24)+'" font-weight="600">'+t+'</text>'+(q||[]).map(function(l,i){return '<text class="q" x="'+(x+14)+'" y="'+(y+44+i*17)+'">'+l+'</text>';}).join('');}
-  return '<svg class="flow" viewBox="0 0 1100 300" role="img" aria-label="Signals from three families feed the scoring engine, which sets a tier per account and produces insights, shown in the platform and posted weekly to Slack">'+
-   '<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--quiet);stroke:none"/></marker></defs>'+
-   box(10,10,230,86,'Account signals',['Hiring, leadership changes,','launches, incidents, funding'],'var(--acc)')+
-   box(10,107,230,86,'CRM engagement',['Replies, visits, active','contacts (from HubSpot)'],'var(--eng)')+
-   box(10,204,230,86,'Market context',['Regulation, surveys,','trend clusters'],'var(--mkt)')+
-   box(320,90,220,120,'Scoring engine',['Runs weekly on a schedule','Weights x decay','Top 2 per type','Market capped at 3'])+
-   box(620,30,200,100,'Ranked accounts',['Act now, Nurture, Watch','per list, with reasons'])+
-   box(620,170,200,100,'Insights',['Opportunity, Threat, Watch','next steps for Sales','and Marketing'])+
-   box(890,30,200,100,'Signal Platform',['Live view for anyone','who wants detail'])+
-   box(890,170,200,100,'Weekly Slack digest',['Trends, hot accounts,','risers, next steps'])+
-   '<path d="M240 53 C280 53 280 130 318 135" marker-end="url(#ar)"/><path d="M240 150 L318 150" marker-end="url(#ar)"/><path d="M240 247 C280 247 280 170 318 165" marker-end="url(#ar)"/>'+
-   '<path d="M540 130 C580 130 580 80 618 80" marker-end="url(#ar)"/><path d="M540 170 C580 170 580 220 618 220" marker-end="url(#ar)"/>'+
-   '<path d="M820 80 L888 80" marker-end="url(#ar)"/><path d="M820 220 L888 220" marker-end="url(#ar)"/><path d="M820 95 C855 95 855 205 888 205" marker-end="url(#ar)"/>'+
-  '</svg>';
-}
-
 function vDashboard(C){
   var act=C.filter(function(r){return r.s.tier==='Act now';}).length;
   var newSig=SIGNALS.filter(function(s){var a=s.ago-state.asOf;return a>=0&&a<=7&&CODES[s.code].fam==='account';}).length;
@@ -495,58 +493,69 @@ function vInsights(){
   return '<div class="cards">'+items.map(card).join('')+'</div>';
 }
 
-/* ---------- weekly Slack digest ---------- */
-function digest(C){
-  var mk=MARKET.filter(function(m){var a=m.ago-state.asOf;return a>=0&&a<=14;}).sort(function(a,b){return a.ago-b.ago;});
-  var hot=C.filter(function(r){return r.s.tier==='Act now';}).sort(function(x,y){return y.s.total-x.s.total;});
-  var warm=C.filter(function(r){return r.change>.5&&r.s.tier!=='Act now';}).sort(function(x,y){return y.change-x.change;}).slice(0,4);
-  var ins=INSIGHTS.filter(function(i){var a=i.ago-state.asOf;return a>=0&&a<=14;});
-  return {mk:mk,hot:hot,warm:warm,ins:ins};
+/* Morning workflow. All state stays in memory. */
+const plays = [
+  ['nw','09:30','High','Ask who owns AI validation','Head of AI','Leadership change + risk hiring','A new leader and two risk vacancies suggest a governance team is taking shape. Compliance engagement gives us a way in.','How are you dividing responsibility for independent AI testing between engineering and risk as the team grows?'],
+  ['bw','10:30','High','Scope the requested demo','Chief Risk Officer','Testing cohort + demo request','A paused chatbot and a testing programme suggest a useful demo focus. Ask permission before discussing the incident.','Would it help to walk through how your team could test incorrect answers before the next release?'],
+  ['mt','14:00','Medium','Offer a mortgage advice test set','Head of Digital Mortgages','Product launch + prior interest','The new adviser may need checks for incorrect eligibility advice. Clay would look up the product owner after qualification.','How do you test the adviser on borderline eligibility cases? I can share a sample set of questions.'],
+  ['fm','15:00','Medium','Verify the claims incident','Account owner','Distress · internal review','Only a trade report is available. Confirm the facts with the account team before considering any contact.','Internal only — check for a company statement and log what is confirmed.']
+];
+let selected=0, outcomes={};
+function category(c){
+  return ({A:'Change',B:'Change',C:'Distress',D:'Change',E:'Growth',F:'Change',G:'Growth',H:'Change',L1:'Change',S4:'Contact'})[c]||'Intent';
 }
-function digestText(d){
-  var L=[];
-  L.push('*Weekly signal digest* ('+dateOf(state.asOf)+')');
-  L.push('');
-  L.push('*Market trends to watch*');
-  (d.mk.length?d.mk:[{title:'Nothing new this week'}]).forEach(function(m){L.push('• '+m.title);});
-  L.push('');
-  L.push('*Hot accounts: act now*');
-  (d.hot.length?d.hot:[]).forEach(function(r){var t=topSignal(r.acc.id,state.asOf);L.push('• '+r.acc.name+' ('+r.acc.list+', '+n1(r.s.total)+'): '+(t?t.text:''));});
-  if(!d.hot.length)L.push('• None this week');
-  L.push('');
-  L.push('*Warming up*');
-  (d.warm.length?d.warm:[]).forEach(function(r){L.push('• '+r.acc.name+' '+signed(r.change)+' this week, now '+r.s.tier);});
-  if(!d.warm.length)L.push('• No big risers this week');
-  L.push('');
-  L.push('*Insights and next steps*');
-  d.ins.forEach(function(i){L.push('• '+i.stance+': '+i.title);if(i.sales)L.push('   Sales: '+i.sales);if(i.marketing)L.push('   Marketing: '+i.marketing);});
-  if(!d.ins.length)L.push('• No new insights');
-  L.push('');
-  L.push('Full detail and scores: <link to the platform>');
-  return L.join('\n');
+function source(c){
+  return c.startsWith('S')?'HubSpot':(['B','E','G'].includes(c)?'Clay':'Research');
 }
-function vSlack(C){
-  var d=digest(C);
-  function li(arr,f,empty){return arr.length?'<ul>'+arr.map(f).join('')+'</ul>':'<p class="muted small" style="margin:0">'+empty+'</p>';}
-  return '<p class="note" style="margin:0 0 16px;max-width:760px">Every week the platform turns its own data into this summary and posts it to a Slack channel. Most people never open the platform: the digest tells them what changed and what to do. The platform is there for anyone who wants the detail.</p>'+
-  '<div class="slack"><div class="hd"><div class="av">S</div><div><b>Signal Bot</b> <span class="xs muted">APP . Monday 9:00</span><br><span class="small muted">#gtm-signals</span></div></div><div class="bd">'+
-   '<h4>Weekly signal digest</h4>'+
-   '<h4>Market trends to watch</h4>'+li(d.mk,function(m){return '<li>'+esc(m.title)+'</li>';},'Nothing new this week.')+
-   '<h4>Hot accounts: act now</h4>'+li(d.hot,function(r){var t=topSignal(r.acc.id,state.asOf);return '<li><b>'+esc(r.acc.name)+'</b> <span class="muted">('+r.acc.list+', '+n1(r.s.total)+')</span>: '+esc(t?t.text:'')+'</li>';},'None this week.')+
-   '<h4>Warming up</h4>'+li(d.warm,function(r){return '<li><b>'+esc(r.acc.name)+'</b> <span class="up">'+signed(r.change)+'</span> this week, now '+r.s.tier+'</li>';},'No big risers this week.')+
-   '<h4>Insights and next steps</h4>'+li(d.ins,function(i){return '<li><b>'+i.stance+':</b> '+esc(i.title)+(i.sales?'<br><span class="small">Sales: '+esc(i.sales)+'</span>':'')+(i.marketing?'<br><span class="small">Marketing: '+esc(i.marketing)+'</span>':'')+'</li>';},'No new insights.')+
-   '<p class="small" style="margin:16px 0 0"><a href="#" data-view="dashboard">Open the Signal Platform</a> for full scores and reasons.</p>'+
-  '</div></div>'+
-  '<div style="margin-top:14px;display:flex;gap:8px"><button class="btn" id="copy">Copy as Slack text</button></div>';
+function morning(){
+  const open=plays.filter((_,i)=>!outcomes[i]).length;
+  const [id,time,priority,task,who,why,idea,question]=plays[selected];
+  const account=accById(id);
+  const rows=SIGNALS.filter(s=>s.acc===id && s.ago<=30).sort((a,b)=>a.ago-b.ago);
+  return `<div class="eyebrow">HubSpot task preview &nbsp; / &nbsp; Alex Chen · Today</div>
+    <h2 class="headline">Who needs attention today?</h2>
+    <p class="intro">Review the evidence, choose a next step and log the result. No messages are sent.</p>
+    <div class="desk"><aside><div class="spread"><b>${open} open · ${plays.length-open} reviewed</b><button class="link" data-reset>Reset demo</button></div>
+    ${plays.map(([key,t,p,title],i)=>`<button class="choice" data-pick="${i}" aria-pressed="${i===selected}"><span class="spread"><strong>${accById(key).name}</strong><small>${t}</small></span>${title}<br><span class="pill ${outcomes[i]?'t-nur':p==='High'?'t-act':'t-wat'}">${outcomes[i]||p+' priority'}</span></button>`).join('')}
+    <details><summary>Why no task for Harbourline?</summary><p>A report download followed a request to reconnect next quarter. Respect the reply and hold outreach.</p><a href="#" data-acc="hi">See account history →</a></details>
+    </aside>
+    <article class="panel brief"><div class="spread"><a href="#" data-acc="${id}">${account.name} ↗</a><small>Due ${time} · ${priority}</small></div>
+    <h2>${task}</h2><div class="muted">${who} · ${account.list}</div>
+    <div class="strip">Fit <b>Target</b> &nbsp; · &nbsp; Urgency <b>${priority}</b> &nbsp; · &nbsp; Engagement <b>${id==='fm'?'Unknown':id==='mt'?'Light':'Active'}</b></div>
+    <b>${why}</b><p>${idea}</p>
+    <div class="eyebrow">Evidence · last 30 days</div>
+    ${rows.map(s=>`<div class="proof"><small>${source(s.code)} · ${category(s.code)}</small><span>${esc(s.text)}</span><small>${s.ago}d ago</small></div>`).join('')}
+    <blockquote>${question}</blockquote>
+    <div class="actions">${outcomes[selected]?`<b>Logged · ${outcomes[selected]}</b><button class="link" data-result="">Undo</button>`:`<button class="btn" data-result="Completed">Mark complete</button><button class="btn sec" data-result="Deferred">Defer</button><button class="btn sec" data-result="Dismissed">Dismiss</button>`}<button class="link" data-view="results">View results →</button></div></article></div>`;
 }
+function results(){
+  return `<div class="eyebrow">Sales feedback</div><h2 class="headline">Which signals lead to meetings?</h2>
+  <p class="intro">Today’s decisions stay in this tab. A completed task alone tells us nothing about buyer interest.</p>
+  <div class="panel">${plays.map(([id,,,,,why],i)=>`<div class="spread"><b>${accById(id).name}</b><span>${why}</span><button class="link" data-pick="${i}">${outcomes[i]||'Open'} →</button></div>`).join('')}</div>
+  <h2 style="margin-top:28px">Example pilot · fictional outcomes</h2>
+  <div class="tw"><table><thead><tr><th>Primary signal</th><th>Detected</th><th>Actioned</th><th>Meetings</th><th>Meetings / actioned</th><th>Opportunities</th></tr></thead><tbody>
+  ${[['AI risk hiring',48,32,8,4],['New AI leader',24,18,5,2],['AI incident',6,4,2,1],['Funding alone',35,20,1,0]].map(([name,n,a,m,o])=>`<tr><td>${name}</td><td>${n}</td><td>${a}</td><td>${m}</td><td>${Math.round(m/a*100)}%</td><td>${o}</td></tr>`).join('')}</tbody></table></div>
+  <p>Risk hiring generated the most meetings in this example. Incidents look promising, but four actions are too few to justify changing the weights.</p>`;
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-pick],[data-result],[data-reset]');
+  if(!b)return;
+  if(b.hasAttribute('data-pick')){selected=+b.dataset.pick;state.view='today';}
+  else if(b.hasAttribute('data-reset')){outcomes={};selected=0;}
+  else outcomes[selected]=b.dataset.result;
+  render();
+  if(b.hasAttribute('data-pick'))document.querySelector('.brief').scrollIntoView({block:'nearest'});
+});
 
-/* ---------- render ---------- */
 function render(){
   document.getElementById('asofLbl').textContent=state.asOf===0?'today':state.asOf+' days ago ('+dateOf(state.asOf)+')';
   var cur=state.view==='account'?'rankings':state.view==='competitor'?'competitors':state.view;
   document.getElementById('tabs').innerHTML=VIEWS.map(function(v){return '<button data-view="'+v[0]+'"'+(cur===v[0]?' aria-current="page"':'')+'>'+v[1]+'</button>';}).join('');
   var C=computeAll(state.asOf), html='';
-  if(state.view==='how')html=vHow();
+  document.querySelector('.timebar').style.display=['today','results'].includes(state.view)?'none':'flex';
+  if(state.view==='today')html=morning();
+  else if(state.view==='results')html=results();
+  else if(state.view==='how')html=vHow();
   else if(state.view==='dashboard')html=vDashboard(C);
   else if(state.view==='rankings')html=vRankings(C);
   else if(state.view==='account')html=vAccount();
@@ -555,17 +564,10 @@ function render(){
   else if(state.view==='competitor')html=vCompetitor();
   else if(state.view==='market')html=vMarket();
   else if(state.view==='insights')html=vInsights();
-  else if(state.view==='slack')html=vSlack(C);
+
   document.getElementById('view').innerHTML=html;
   var se=document.getElementById('search');
   if(se){se.oninput=function(){state.search=se.value;render();var n=document.getElementById('search');n.focus();n.setSelectionRange(n.value.length,n.value.length);};}
-  var cp=document.getElementById('copy');
-  if(cp)cp.onclick=function(){copy(digestText(digest(C)));};
-}
-function copy(t){
-  function done(){var x=document.createElement('div');x.className='toast';x.textContent='Copied';document.body.appendChild(x);setTimeout(function(){x.remove();},1600);}
-  try{navigator.clipboard.writeText(t).then(done,fallback);}catch(e){fallback();}
-  function fallback(){var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');done();}catch(e){}a.remove();}
 }
 document.addEventListener('click',function(e){
   var el=e.target.closest('[data-view],[data-acc],[data-list],[data-comp],[data-afilter],[data-mpri]'); if(!el)return;
