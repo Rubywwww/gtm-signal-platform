@@ -1,39 +1,44 @@
 # GTM Signal Platform
 
-**Which accounts need attention today, and what should the rep do next?**
+**What changed at the accounts we know, and where should we look next?**
 
-[Open the interactive demo](https://rubywwww.github.io/gtm-signal-platform/) · [See the proposed architecture](#proposed-architecture)
+[Explore the interactive dashboard](https://rubywwww.github.io/gtm-signal-platform/)
 
-I built the original workflow at UnlikelyAI for a small team selling AI into regulated industries. A hiring announcement, a risk team’s webinar attendance and a buyer’s last reply lived in different places. Reps had to piece them together before deciding whether to call.
+I built the original workflow at UnlikelyAI for a small team selling AI into regulated industries. Sales knew the relationships. Marketing tracked the market. A new hire, a buyer’s reply and a regulatory development often lived in three different places.
 
-This prototype brings that decision into the rep’s morning HubSpot task list. Each task gives them a reason to act, the evidence behind it and a conversation starter.
+This prototype brings Clay signals, HubSpot history and market research into one shared view. **HubSpot handles routing, ownership and follow-up.**
 
-[![Morning tasks with the evidence behind Northwind Pay’s governance opportunity](morning.png)](https://rubywwww.github.io/gtm-signal-platform/)
+[![Dashboard comparing target account movements with new market opportunities](dashboard.png)](https://rubywwww.github.io/gtm-signal-platform/)
 
-## Try it in a minute
+## Two ways to read the market
 
-1. **Open Northwind Pay.** A new AI leader, two risk vacancies and compliance engagement suggest a timely question about independent testing.
-2. **Expand “Why no task for Harbourline?”** A buyer asked to reconnect next quarter. A new report download doesn’t override that request.
-3. **Complete, defer or dismiss a task.** Open Results to see your decision and explore how a team could compare meetings per action by signal type.
-4. **Explore Rankings and Insights.** Replay 60 days of account scores and see which recurring problems Marketing could address.
+- **Target accounts** — See the biggest score changes since yesterday. Open Northwind Pay to see why a leadership hire matters alongside risk vacancies and webinar attendance.
+- **Market opportunities** — Discover companies, people and needs outside the target list. Expand Maya Ellis to see how a job change could open a conversation at a new insurer.
+
+Filter both sections using four categories from Clay’s framework.
+
+| Signal | What changed? |
+| --- | --- |
+| Intent | A risk team requested a technical demo. |
+| Growth | An audit firm is hiring an AI lead. |
+| Change | A former contact moved to a new employer. |
+| Distress | A trade report flagged a claims error. |
+
+**HubSpot is a source.** A demo request shows intent. A reply asking to wait adds context and earns zero points.
 
 ## Proposed architecture
 
 ```mermaid
 flowchart LR
-  C[Clay signals] -->|HTTP POST| A[Private ingestion API]
-  R[Claude research] --> A
-  H[HubSpot CRM] -->|Replies, owners, outcomes| A
+  C[Clay monitoring] -->|HTTP POST| A[Private ingestion API]
+  R[Claude market research] --> A
+  H[HubSpot CRM] -->|Relationships and engagement| A
   A --> D[(PostgreSQL)]
-  D --> P[Signal platform]
-  P -->|Create or update tasks| H
-  P --> M[Marketing insights]
-  P --> S[Optional Slack nudge]
+  D --> P[Shared signal dashboard]
+  D -->|Qualified account updates| H
+  H --> T[HubSpot workflows and tasks]
 ```
 
-- **Collect.** [Clay](https://university.clay.com/docs/signals) monitors hiring, champion moves, news and intent. Claude researches regulation, incidents and competitors. The API matches evidence to accounts and removes duplicates.
-- **Prioritise.** The platform groups growth, change, distress and intent signals. Scores decay over time, count the top two events per type and cap market context at three points. Fit, urgency and engagement guide the next action.
-- **Route.** Each morning, check recent outreach and open deals, enrich missing contacts only for qualified accounts, then update or create [one HubSpot task](https://developers.hubspot.com/docs/api-reference/legacy/crm/activities/tasks/guide) per account and play.
-- **Learn.** Compare cost, response time, meetings and opportunities by signal. Use those results to revise the rules.
+The API would match and deduplicate events while preserving their sources. The demo scores accounts using time decay, industry thresholds and capped market context. Rankings show weekly movement. Account pages explain each score.
 
-**Demo scope** — Open `index.html` locally with no setup. Scores and task controls run in the browser. Tasks are curated examples, integrations are simulated and refreshing clears decisions. All data and performance figures are fictional. No customer data or production code is included.
+**Prototype only.** Open `index.html` locally with no setup. All examples are fictional. Scoring runs in the browser. No live integrations, customer data or production code are included.
